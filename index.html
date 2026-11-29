@@ -108,9 +108,12 @@ details.card[open] summary::after{transform:rotate(-90deg)}
 .foot{color:var(--dim);font-size:12px;text-align:center;margin-top:18px}
 .foot a{color:inherit}
 @media (min-width:700px){.price{font-size:52px}}
+/* dentro de la app Android el margen de la barra de estado ya lo pone la app */
+html.app .wrap{padding-top:10px}
 </style>
 </head>
 <body>
+<script>if (window.GasoNative) document.documentElement.classList.add('app')</script>
 <div class="wrap">
   <header>
     <div class="t">
