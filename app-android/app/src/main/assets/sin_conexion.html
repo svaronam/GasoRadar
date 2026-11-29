@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  html,body{margin:0;height:100%;background:#0F1312;color:#E8EEEB;font:15px/1.5 system-ui,sans-serif}
+  main{min-height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:24px;box-sizing:border-box;gap:6px}
+  svg{color:#F5B544;margin-bottom:8px}
+  h1{font-size:20px;margin:0}
+  p{color:#8E9A96;margin:0;max-width:320px}
+  code{font:13px ui-monospace,monospace;color:#E8EEEB;background:#1C2321;padding:3px 8px;border-radius:6px}
+  .b{display:flex;gap:10px;margin-top:18px}
+  button{font:inherit;font-weight:600;padding:11px 18px;border-radius:12px;border:1px solid #26302D;background:#1C2321;color:#E8EEEB}
+  button.p{background:#F5B544;border-color:#F5B544;color:#1A1406}
+</style>
+</head>
+<body>
+<main>
+  <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 22V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v17"/><path d="M2 22h13"/><path d="M14 9h2a2 2 0 0 1 2 2v5a2 2 0 0 0 4 0V8l-3-3"/><path d="M6 8h5"/></svg>
+  <h1>No llego a GasoRadar</h1>
+  <p>Comprueba que Tailscale está activado en el móvil y que la Raspberry está encendida.</p>
+  <p style="margin-top:10px"><code id="srv"></code></p>
+  <div class="b">
+    <button onclick="GasoNative.cambiarServidor()">Cambiar dirección</button>
+    <button class="p" onclick="GasoNative.reintentar()">Reintentar</button>
+  </div>
+</main>
+<script>document.getElementById('srv').textContent = window.GasoNative ? GasoNative.servidor() : ''</script>
+</body>
+</html>

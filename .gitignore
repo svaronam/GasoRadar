@@ -1,0 +1,8 @@
+config.json
+config.json.tmp
+data/
+__pycache__/
+*.keystore
+app-android/.gradle/
+app-android/build/
+app-android/app/build/

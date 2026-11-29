@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0F1312">
+<title>GasoRadar</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F5B544' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 22V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v17'/%3E%3Cpath d='M2 22h13'/%3E%3Cpath d='M14 9h2a2 2 0 0 1 2 2v5a2 2 0 0 0 4 0V8l-3-3'/%3E%3Cpath d='M6 8h5'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#0F1312;--card:#161C1A;--card2:#1C2321;--line:#26302D;--txt:#E8EEEB;--mut:#8E9A96;--dim:#5E6965;
+  --acc:#F5B544;--acc-bg:#2E2615;--on-acc:#1A1406;--ok:#4CC38A;--ok-bg:#14291F;--bad:#F2667A;--bad-bg:#2E1519;
+  --mono:ui-monospace,"SF Mono","Cascadia Mono","Roboto Mono",Menlo,Consolas,monospace;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+@media (prefers-color-scheme: light){:root{
+  --bg:#F4F2EE;--card:#FFFFFF;--card2:#F7F5F1;--line:#E4E0D8;--txt:#1C1F1E;--mut:#69716E;--dim:#9AA19E;
+  --acc:#B7730A;--acc-bg:#FBF0DC;--on-acc:#FFFFFF;--ok:#17804F;--ok-bg:#E3F4EB;--bad:#C2283F;--bad-bg:#FBE6E9;
+}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.45 var(--sans);-webkit-text-size-adjust:100%}
+button,input,select{font:inherit;color:inherit}
+.wrap{max-width:640px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 16px 48px}
+header{display:flex;align-items:flex-end;gap:12px;margin-bottom:14px}
+header .t{flex:1;min-width:0}
+h1{margin:0;font-size:26px;letter-spacing:-.5px;display:flex;align-items:center;gap:8px}
+h1 svg{color:var(--acc)}
+.sub{color:var(--mut);font-size:13px}
+.ib{width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;cursor:pointer;flex:none}
+.ib:hover{border-color:var(--mut)}
+.ib.spin svg{animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;margin-bottom:14px;scrollbar-width:none}
+.chip{flex:none;padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:14px;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--acc-bg);border-color:var(--acc);color:var(--acc);font-weight:600}
+.modos{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:6px;margin-bottom:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px}
+.modos button{border:0;background:none;padding:8px 4px;border-radius:10px;cursor:pointer;font-size:13.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.modos button[aria-pressed=true]{background:var(--acc-bg);color:var(--acc);font-weight:600}
+.dist{display:flex;align-items:center;gap:12px;margin:-4px 2px 14px}
+.dist label{font-size:13.5px;color:var(--mut);white-space:nowrap;min-width:92px}
+.dist label b{color:var(--txt);font:600 15px var(--mono)}
+.dist input{flex:1;accent-color:var(--acc);height:28px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
+.hero .lbl{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.08em}
+.hero .row{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-top:4px;flex-wrap:wrap}
+.price{font:700 44px/1 var(--mono);letter-spacing:-1.5px}
+.price small{font-size:20px;font-weight:500;color:var(--mut);letter-spacing:0;margin-left:4px}
+.hero .who{font-size:17px;font-weight:600;margin-top:10px}
+.hero .where{color:var(--mut);font-size:14px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.tag{font-size:12.5px;padding:4px 9px;border-radius:8px;background:var(--card2);border:1px solid var(--line);color:var(--mut)}
+.tag.ok{background:var(--ok-bg);border-color:transparent;color:var(--ok)}
+.tag.bad{background:var(--bad-bg);border-color:transparent;color:var(--bad)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--card2);cursor:pointer;text-decoration:none;color:var(--txt);font-size:14px;font-weight:500}
+.btn:hover{border-color:var(--mut)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
+.save{margin-top:12px;padding-top:12px;border-top:1px solid var(--line);display:flex;align-items:center;gap:8px;color:var(--mut);font-size:13.5px;flex-wrap:wrap}
+.save input{width:62px;padding:4px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card2);font-family:var(--mono);text-align:right}
+.save b{color:var(--ok)}
+.sec{display:flex;align-items:center;justify-content:space-between;margin:20px 2px 10px;gap:10px}
+.sec h2{margin:0;font-size:16px}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:var(--card);padding:5px 11px;font-size:13px;cursor:pointer;color:var(--mut)}
+.seg button[aria-pressed=true]{background:var(--card2);color:var(--txt);font-weight:600}
+.chart{width:100%;height:auto;display:block}
+.chart text{font:11px var(--mono);fill:var(--dim)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--mut);margin-top:6px}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.list{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.st{border-top:1px solid var(--line)}
+.st:first-child{border-top:0}
+.st>button{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;background:none;border:0;text-align:left;cursor:pointer}
+.st>button:hover{background:var(--card2)}
+.rk{width:22px;text-align:center;font:600 13px var(--mono);color:var(--dim);flex:none}
+.st:first-child .rk{color:var(--acc)}
+.nm{flex:1;min-width:0}
+.nm b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nm span{color:var(--mut);font-size:13px}
+.pr{text-align:right;flex:none}
+.pr b{display:block;font:600 16px var(--mono)}
+.pr span{font:12px var(--mono);color:var(--mut)}
+.pr span.z{color:var(--ok)}
+.bar{height:3px;background:var(--line);border-radius:2px;margin-top:5px;overflow:hidden;width:70px;margin-left:auto}
+.bar i{display:block;height:100%;background:var(--acc)}
+.det{padding:0 14px 14px 48px;display:none}
+.st.open .det{display:block}
+.det p{margin:0 0 4px;color:var(--mut);font-size:13.5px}
+.det .acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.empty{padding:28px 16px;text-align:center;color:var(--mut)}
+details.card{padding:0}
+details.card summary{padding:14px 16px;cursor:pointer;font-weight:600;list-style:none;display:flex;justify-content:space-between;align-items:center}
+details.card summary::-webkit-details-marker{display:none}
+details.card summary::after{content:"›";font-size:20px;color:var(--mut);transform:rotate(90deg);transition:.2s}
+details.card[open] summary::after{transform:rotate(-90deg)}
+.form{padding:0 16px 16px;display:grid;gap:12px}
+.form label{display:grid;gap:4px;font-size:13px;color:var(--mut)}
+.form input,.form select{padding:9px 11px;border-radius:10px;border:1px solid var(--line);background:var(--card2);width:100%}
+.form .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.form .chk{display:flex;align-items:center;gap:8px;color:var(--txt);font-size:14px}
+.form .chk input{width:auto}
+.form .hint{font-size:12px;color:var(--dim);margin:-6px 0 0}
+.multi{display:flex;flex-wrap:wrap;gap:6px}
+.multi label{display:flex;align-items:center;gap:6px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;color:var(--txt);font-size:13.5px;cursor:pointer}
+.multi input{width:auto}
+.err{background:var(--bad-bg);color:var(--bad);border-radius:12px;padding:10px 12px;font-size:13.5px;margin-bottom:14px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--txt);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:.25s;pointer-events:none;max-width:90vw}
+.toast.on{opacity:1}
+.foot{color:var(--dim);font-size:12px;text-align:center;margin-top:18px}
+.foot a{color:inherit}
+@media (min-width:700px){.price{font-size:52px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="t">
+      <h1><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 22V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v17"/><path d="M2 22h13"/><path d="M14 9h2a2 2 0 0 1 2 2v5a2 2 0 0 0 4 0V8l-3-3"/><path d="M6 8h5"/></svg>GasoRadar</h1>
+      <div class="sub" id="sub">Cargando…</div>
+    </div>
+    <button class="ib" id="rev" title="Revisar precios ahora" aria-label="Revisar precios ahora" onclick="revisarYa()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></button>
+  </header>
+
+  <div id="err"></div>
+  <div class="modos" id="modos" role="group" aria-label="Zona"></div>
+  <div class="chips" id="chips" role="group" aria-label="Combustible"></div>
+  <div class="dist"><label for="radio" id="rtxt">Hasta <b id="rlab">25</b> km</label><input id="radio" type="range" min="5" max="100" step="5" value="25" aria-label="Distancia máxima"></div>
+  <div id="hero"></div>
+
+  <div class="sec"><h2>Evolución</h2>
+    <div class="seg" id="rango"><button data-d="30" aria-pressed="true">30 d</button><button data-d="90">90 d</button><button data-d="365">1 año</button></div>
+  </div>
+  <div class="card" id="graf"><div class="empty">Sin datos todavía</div></div>
+
+  <div class="sec"><h2 id="ltit">Gasolineras</h2>
+    <div class="seg" id="orden"><button data-o="precio" aria-pressed="true">Precio</button><button data-o="km">Distancia</button></div>
+  </div>
+  <div class="list" id="lista"></div>
+
+  <details class="card" id="ajustes" style="margin-top:14px">
+    <summary>Ajustes y avisos</summary>
+    <div class="form" id="form"></div>
+  </details>
+
+  <div class="foot">Precios oficiales del <a href="https://geoportalgasolineras.es" target="_blank" rel="noopener">Ministerio para la Transición Ecológica</a> · <span id="ver"></span><span id="app"></span></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const store = {get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d } catch { return d } },
+               set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)) } catch {} }};
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const eur = v => v == null ? '—' : v.toFixed(3).replace('.', ',');
+const kmf = v => String(v).replace('.', ',') + ' km';
+const fmtKm = v => String(+(+v).toFixed(1)).replace('.', ',');
+const cents = v => (v >= 0 ? '+' : '−') + Math.abs(v * 100).toFixed(1).replace('.', ',') + ' cts';
+const fdia = f => { const d = new Date(f + 'T12:00'); return d.toLocaleDateString('es-ES', {day: 'numeric', month: 'short'}) };
+const maps = e => {
+  const rd = modo !== 'cerca' && EST && rutaDef();
+  if (!rd) return `https://www.google.com/maps/dir/?api=1&destination=${e.lat},${e.lon}`;
+  const o = EST.config.origen;  // de casa al destino, parando en la gasolinera
+  return `https://www.google.com/maps/dir/?api=1&origin=${o.lat},${o.lon}&destination=${rd.destino.lat},${rd.destino.lon}&waypoints=${e.lat},${e.lon}&travelmode=driving`;
+};
+const lugar = e => e.pos == null ? `${esc(e.localidad)} · ${kmf(e.km)}`
+  : `${esc(e.localidad)} · km ${fmtKm(e.pos)} · ${e.desvio < .3 ? 'en la carretera' : 'a ' + kmf(e.desvio)}`;
+
+let EST = null, modo = store.get('gr.modo', 'cerca'), tol = store.get('gr.tol', null), RUTA = null, radio = store.get('gr.radio', null), comb = store.get('gr.comb', null), dias = 30, orden = 'precio', LISTA = [], HIST = [], abierta = null;
+
+function toast(t, ms = 2600) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), ms) }
+async function api(path, body) {
+  const opt = body ? {method: 'POST', headers: {'Content-Type': 'application/json', 'X-Token': store.get('gr.token', '')}, body: JSON.stringify(body)} : {};
+  const r = await fetch(path, opt);
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw Object.assign(new Error(j.error || ('HTTP ' + r.status)), {code: r.status});
+  return j;
+}
+
+async function cargar() {
+  try {
+    EST = await api('/api/estado');
+    if (!comb || !EST.config.todos_combustibles.includes(comb)) comb = EST.config.combustible;
+    if (modo !== 'cerca' && !rutaDef()) modo = 'cerca';
+    if (!radio) radio = EST.config.radio_km;
+    radio = Math.min(radio, EST.config.radio_max_km);
+    if (!tol) tol = EST.config.ruta_tolerancia_km;
+    pintarModos(); pintarSlider();
+    pintarCab(); pintarChips(); pintarForm();
+    await Promise.all([cargarLista(), cargarHist()]);
+  } catch (e) { $('#err').innerHTML = `<div class="err">No puedo hablar con GasoRadar: ${esc(e.message)}</div>` }
+}
+function pintarCab() {
+  const c = EST.config, ult = EST.ultima ? new Date(EST.ultima) : null;
+  const cuando = ult ? (ult.toDateString() === new Date().toDateString() ? 'hoy ' : fdia(EST.ultima.slice(0, 10)) + ' ') + ult.toTimeString().slice(0, 5) : 'sin revisar';
+  const rd = modo === 'cerca' ? null : rutaDef();
+  $('#sub').textContent = rd ? `${c.origen.nombre} → ${rd.nombre}${RUTA ? ' · ' + fmtKm(RUTA.km) + ' km' + (RUTA.fuente === 'aprox' ? ' (aprox.)' : '') : ''} · ${cuando}`
+                             : `Cerca de ${c.origen.nombre} · ${cuando}`;
+  $('#err').innerHTML = EST.error ? `<div class="err">La última revisión falló: ${esc(EST.error)}</div>` : '';
+  $('#ver').textContent = 'v' + EST.version;
+}
+const rutaDef = () => (EST.config.rutas || []).find(r => r.id === modo);
+const corto = n => n.split(' de ')[0].replace(/^(Los|Las|El|La) /, '');
+const q = () => `comb=${encodeURIComponent(comb)}` + (modo === 'cerca' ? `&radio=${radio}` : `&ruta=${modo}&tol=${tol}`);
+function pintarModos() {
+  const ops = [['cerca', 'Cerca'], ...(EST.config.rutas || []).map(r => [r.id, corto(r.nombre)])];
+  $('#modos').innerHTML = ops.map(([id, t]) => `<button aria-pressed="${id === modo}" onclick="elegirModo('${id}')">${esc(t)}</button>`).join('');
+}
+function pintarSlider() {
+  const r = $('#radio');
+  if (modo === 'cerca') { Object.assign(r, {min: 5, max: EST.config.radio_max_km, step: 5}); r.value = radio; $('#rtxt').innerHTML = `Hasta <b id="rlab">${fmtKm(radio)}</b> km` }
+  else { Object.assign(r, {min: .5, max: 5, step: .5}); r.value = tol; $('#rtxt').innerHTML = `A <b id="rlab">${fmtKm(tol)}</b> km de la ruta` }
+  $('#orden').children[1].textContent = modo === 'cerca' ? 'Distancia' : 'En el camino';
+}
+function elegirModo(id) { modo = id; store.set('gr.modo', id); abierta = null; pintarModos(); pintarSlider(); pintarCab(); cargarLista(); cargarHist() }
+function pintarChips() {
+  $('#chips').innerHTML = EST.config.todos_combustibles.map(k => `<button class="chip" aria-pressed="${k === comb}" onclick="elegir('${k}')">${esc(k)}</button>`).join('');
+}
+function elegir(k) { comb = k; store.set('gr.comb', k); abierta = null; pintarChips(); cargarLista(); cargarHist() }
+
+async function cargarLista() {
+  const j = await api('/api/gasolineras?' + q());
+  LISTA = j.lista; RUTA = j.ruta; pintarCab(); pintarHero(); pintarLista();
+}
+async function cargarHist() {
+  const j = await api(`/api/historial?${q()}&dias=${dias}`);
+  HIST = j.dias; pintarGraf(); pintarHero();
+}
+
+function pintarHero() {
+  if (!LISTA.length) { $('#hero').innerHTML = `<div class="card empty">No hay gasolineras con ${esc(comb)} ${modo === 'cerca' ? 'a menos de ' + fmtKm(radio) + ' km' : 'a menos de ' + fmtKm(tol) + ' km de la ruta'}.${EST && !EST.ultima ? ' Pulsa ↻ para la primera revisión.' : ''}</div>`; return }
+  const b = LISTA[0], media = LISTA.reduce((s, e) => s + e.precio, 0) / LISTA.length;
+  const ayer = HIST.length > 1 ? HIST[HIST.length - 2].min : null;
+  const min30 = HIST.length > 1 ? Math.min(...HIST.slice(0, -1).map(h => h.min)) : null;
+  const tags = [`<span class="tag ok">${cents(b.precio - media)} que la media</span>`];
+  if (ayer != null && Math.abs(b.precio - ayer) >= .0005) tags.push(`<span class="tag ${b.precio < ayer ? 'ok' : 'bad'}">${cents(b.precio - ayer)} que ayer</span>`);
+  if (min30 != null && b.precio < min30) tags.push(`<span class="tag ok">mínimo de ${dias} días</span>`);
+  const litros = store.get('gr.litros', 50);
+  $('#hero').innerHTML = `<div class="card hero">
+    <div class="lbl">${esc(comb)} más barato${modo === 'cerca' ? '' : ' de camino a ' + esc(corto(rutaDef().nombre))}</div>
+    <div class="row"><div class="price">${eur(b.precio)}<small>€/l</small></div>
+      <a class="btn pri" href="${maps(b)}" target="_blank" rel="noopener"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 19-9-9 19-2-8-8-2z"/></svg>Cómo llegar</a></div>
+    <div class="who">${esc(b.rotulo)}</div>
+    <div class="where">${esc(b.direccion)} · ${lugar(b)}</div>
+    <div class="tags">${tags.join('')}</div>
+    <div class="save">Llenando <input id="lt" type="number" min="5" max="200" value="${litros}" inputmode="numeric" aria-label="Litros"> litros ahorras <b id="ah"></b> frente a la media de la zona</div>
+  </div>`;
+  const calc = () => { const l = Math.max(0, +$('#lt').value || 0); store.set('gr.litros', l); $('#ah').textContent = ((media - b.precio) * l).toFixed(2).replace('.', ',') + ' €' };
+  $('#lt').oninput = calc; calc();
+}
+
+function pintarLista() {
+  $('#ltit').textContent = `Gasolineras (${LISTA.length})`;
+  if (!LISTA.length) { $('#lista').innerHTML = '<div class="empty">Nada que mostrar</div>'; return }
+  const min = LISTA[0].precio, max = Math.max(...LISTA.map(e => e.precio));
+  const ver = orden === 'km' ? [...LISTA].sort((a, b) => (a.pos ?? a.km) - (b.pos ?? b.km)) : LISTA;
+  $('#lista').innerHTML = ver.map(e => {
+    const rk = LISTA.indexOf(e) + 1, d = e.precio - min, w = max > min ? 100 - (e.precio - min) / (max - min) * 85 : 100;
+    return `<div class="st ${abierta === e.id ? 'open' : ''}" data-id="${esc(e.id)}">
+      <button onclick="abrir('${esc(e.id)}')" aria-expanded="${abierta === e.id}">
+        <span class="rk">${rk}</span>
+        <span class="nm"><b>${esc(e.rotulo)}</b><span>${lugar(e)}</span></span>
+        <span class="pr"><b>${eur(e.precio)}</b><span class="${d < .0005 ? 'z' : ''}">${d < .0005 ? 'la más barata' : cents(d)}</span><span class="bar"><i style="width:${w}%"></i></span></span>
+      </button>
+      <div class="det"><p>${esc(e.direccion)}, ${esc(e.cp || '')} ${esc(e.municipio)}</p><p>Horario: ${esc(e.horario || '—')}</p>
+        <div class="mini" id="mini-${esc(e.id)}"></div>
+        <div class="acts"><a class="btn" href="${maps(e)}" target="_blank" rel="noopener">Cómo llegar</a></div></div>
+    </div>`;
+  }).join('');
+  if (abierta) miniGraf(abierta);
+}
+function abrir(id) { abierta = abierta === id ? null : id; pintarLista() }
+async function miniGraf(id) {
+  const el = document.getElementById('mini-' + id); if (!el) return;
+  const j = await api(`/api/historial?comb=${encodeURIComponent(comb)}&dias=${Math.max(dias, 30)}&id=${encodeURIComponent(id)}`);
+  if (j.puntos.length < 2) { el.innerHTML = '<p>Aún no hay historial de esta gasolinera.</p>'; return }
+  el.innerHTML = svgChart(j.puntos.map(p => ({f: p.fecha, a: p.precio})), 110, false);
+}
+
+function svgChart(pts, H = 150, dos = true) {
+  const W = 380, pl = 42, pr = 8, pt = 10, pb = 22;
+  const vals = pts.flatMap(p => dos ? [p.a, p.b] : [p.a]);
+  let lo = Math.min(...vals), hi = Math.max(...vals);
+  const pad = Math.max((hi - lo) * .15, .005); lo -= pad; hi += pad;
+  const x = i => pl + (pts.length === 1 ? (W - pl - pr) / 2 : i * (W - pl - pr) / (pts.length - 1));
+  const y = v => pt + (hi - v) / (hi - lo) * (H - pt - pb);
+  const line = k => pts.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(p[k]).toFixed(1)}`).join('');
+  const ticks = [0, .5, 1].map(t => lo + pad + (hi - lo - 2 * pad) * t);
+  const lbls = [0, Math.floor((pts.length - 1) / 2), pts.length - 1].filter((v, i, a) => a.indexOf(v) === i);
+  const last = pts[pts.length - 1];
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Evolución del precio">
+    ${ticks.map(v => `<line x1="${pl}" x2="${W - pr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" stroke-dasharray="3 4"/><text x="${pl - 6}" y="${y(v) + 4}" text-anchor="end">${eur(v)}</text>`).join('')}
+    ${lbls.map(i => `<text x="${x(i)}" y="${H - 6}" text-anchor="${i === 0 ? 'start' : i === pts.length - 1 ? 'end' : 'middle'}">${fdia(pts[i].f)}</text>`).join('')}
+    ${dos ? `<path d="${line('b')}" fill="none" stroke="var(--mut)" stroke-width="2" stroke-dasharray="5 4" stroke-linejoin="round"/>` : ''}
+    <path d="${line('a')}" fill="none" stroke="var(--acc)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="${x(pts.length - 1)}" cy="${y(last.a)}" r="4" fill="var(--acc)"/>
+  </svg>`;
+}
+function pintarGraf() {
+  if (HIST.length < 2) { $('#graf').innerHTML = `<div class="empty">La gráfica aparece cuando haya al menos 2 días de datos${HIST.length ? ' (llevas 1)' : ''}.</div>`; return }
+  const bajada = HIST[HIST.length - 1].min - HIST[0].min;
+  $('#graf').innerHTML = svgChart(HIST.map(h => ({f: h.fecha, a: h.min, b: h.media}))) +
+    `<div class="legend"><span><i style="background:var(--acc)"></i>La más barata</span><span><i style="background:var(--mut)"></i>Media de la zona</span><span style="margin-left:auto">${cents(bajada)} en ${HIST.length} días</span></div>`;
+}
+
+$('#radio').oninput = e => { const v = +e.target.value; if (modo === 'cerca') radio = v; else tol = v; $('#rlab').textContent = fmtKm(v) };
+$('#radio').onchange = () => { store.set(modo === 'cerca' ? 'gr.radio' : 'gr.tol', modo === 'cerca' ? radio : tol); abierta = null; cargarLista(); cargarHist() };
+$('#rango').onclick = e => { const b = e.target.closest('button'); if (!b) return; dias = +b.dataset.d; [...$('#rango').children].forEach(x => x.setAttribute('aria-pressed', x === b)); cargarHist() };
+$('#orden').onclick = e => { const b = e.target.closest('button'); if (!b) return; orden = b.dataset.o; [...$('#orden').children].forEach(x => x.setAttribute('aria-pressed', x === b)); pintarLista() };
+
+function pintarForm() {
+  const c = EST.config, todos = c.todos_combustibles, um = c.umbral || {};
+  $('#form').innerHTML = `
+    <label>Punto de partida<input id="f-nom" value="${esc(c.origen.nombre)}" maxlength="40"></label>
+    <div class="two"><label>Latitud<input id="f-lat" value="${c.origen.lat}" inputmode="decimal"></label><label>Longitud<input id="f-lon" value="${c.origen.lon}" inputmode="decimal"></label></div>
+    <p class="hint">En Google Maps, mantén pulsado un punto y copia las coordenadas que salen arriba.</p>
+    <div class="two"><label>Radio de los avisos (km)<input id="f-rad" type="number" min="1" max="150" value="${c.radio_km}"></label>
+      <label>Distancia máxima (km)<input id="f-max" type="number" min="5" max="150" step="5" value="${c.radio_max_km}"></label></div>
+    <p class="hint">La distancia máxima es hasta dónde llega el selector de arriba. Ahora descarga: ${esc((EST.provincias || []).join(', '))}.</p>
+    <label>Desvío máximo en las rutas (km)<input id="f-tol" type="number" min="0.5" max="10" step="0.5" value="${c.ruta_tolerancia_km}"></label>
+    <label>Combustible principal<select id="f-comb">${todos.map(k => `<option ${k === c.combustible ? 'selected' : ''}>${esc(k)}</option>`).join('')}</select></label>
+    <label>Avisar de<div class="multi">${todos.map(k => `<label><input type="checkbox" value="${esc(k)}" ${c.combustibles.includes(k) ? 'checked' : ''} class="f-avc">${esc(k)}</label>`).join('')}</div></label>
+    <label>Avisar si la más barata baja de… (€/l, vacío = sin límite)
+      <div class="two">${c.combustibles.map(k => `<input class="f-um" data-k="${esc(k)}" placeholder="${esc(k)}" value="${um[k] ?? ''}" inputmode="decimal">`).join('')}</div></label>
+    <label class="chk"><input type="checkbox" id="f-res" ${c.resumen_diario ? 'checked' : ''}>Resumen diario con la más barata</label>
+    <div class="two"><label>Aviso de mínimo de (días, 0 = no)<input id="f-min" type="number" min="0" max="365" value="${c.aviso_minimo_dias}"></label>
+      <label>Horas de revisión<input id="f-hor" value="${esc(c.revisiones.join(', '))}"></label></div>
+    <label>Clave del panel<input id="f-tok" type="password" value="${esc(store.get('gr.token', ''))}" placeholder="Sale en el log al instalar" autocomplete="off"></label>
+    <button class="btn pri" onclick="guardar()">Guardar</button>`;
+}
+async function guardar() {
+  store.set('gr.token', $('#f-tok').value.trim());
+  const num = v => +String(v).replace(',', '.');
+  const umbral = {}; document.querySelectorAll('.f-um').forEach(i => { if (i.value.trim()) umbral[i.dataset.k] = num(i.value) });
+  try {
+    const r = await api('/api/config', {
+      origen: {nombre: $('#f-nom').value, lat: num($('#f-lat').value), lon: num($('#f-lon').value)},
+      radio_max_km: num($('#f-max').value), ruta_tolerancia_km: num($('#f-tol').value), radio_km: num($('#f-rad').value), combustible: $('#f-comb').value,
+      combustibles: [...document.querySelectorAll('.f-avc:checked')].map(i => i.value), umbral,
+      resumen_diario: $('#f-res').checked, aviso_minimo_dias: +$('#f-min').value || 0,
+      revisiones: $('#f-hor').value.split(/[,;\s]+/)});
+    toast('Guardado'); setTimeout(cargar, 1500); cargar();
+  } catch (e) { toast(e.code === 401 ? 'Clave incorrecta: está en el log de la instalación' : e.message, 4000) }
+}
+async function revisarYa() {
+  if (!store.get('gr.token', '')) { $('#ajustes').open = true; $('#f-tok').focus(); toast('Pon la clave del panel en Ajustes', 3500); return }
+  $('#rev').classList.add('spin');
+  try { const r = await api('/api/revisar', {}); toast(r.ok ? `Revisado: ${r.estaciones} gasolineras` : r.error, 3500); await cargar() }
+  catch (e) { toast(e.code === 401 ? 'Clave incorrecta' : e.message, 3500) }
+  finally { $('#rev').classList.remove('spin') }
+}
+
+if (window.GasoNative) $('#app').innerHTML = ' · <a href="#" onclick="GasoNative.cambiarServidor();return false">Servidor de la app</a>';
+cargar();
+setInterval(() => { if (!document.hidden) cargar() }, 5 * 60 * 1000);
+</script>
+</body>
+</html>
