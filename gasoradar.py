@@ -58,8 +58,8 @@ DEFAULT_CFG = {
     "guardar_dias": 400,
     # trayectos habituales: gasolineras de camino, a menos de ruta_tolerancia_km de la carretera
     "rutas": [
-        {"id": "bilbao", "nombre": "Bilbao", "destino": {"lat": 43.2630, "lon": -2.9350}},
         {"id": "santander", "nombre": "Santander", "destino": {"lat": 43.4623, "lon": -3.8100}},
+        {"id": "bilbao", "nombre": "Bilbao", "destino": {"lat": 43.2630, "lon": -2.9350}},
         {"id": "corrales", "nombre": "Los Corrales de Buelna", "destino": {"lat": 43.2620, "lon": -4.0640}},
     ],
     "ruta_tolerancia_km": 1.5,
@@ -100,6 +100,9 @@ def cargar_cfg():
             cfg.update(json.load(f))
     except FileNotFoundError:
         pass
+    # rutas de fábrica guardadas en el orden antiguo -> orden nuevo (Santander, Bilbao, Corrales)
+    if [r.get("id") for r in cfg.get("rutas") or []] == ["bilbao", "santander", "corrales"]:
+        cfg["rutas"] = json.loads(json.dumps(DEFAULT_CFG["rutas"]))
     if not cfg.get("token"):
         cfg["token"] = secrets.token_urlsafe(18)
         guardar_cfg(cfg)

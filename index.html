@@ -33,7 +33,7 @@ h1 svg{color:var(--acc)}
 .chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;margin-bottom:14px;scrollbar-width:none}
 .chip{flex:none;padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:14px;white-space:nowrap}
 .chip[aria-pressed=true]{background:var(--acc-bg);border-color:var(--acc);color:var(--acc);font-weight:600}
-.modos{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:6px;margin-bottom:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px}
+.modos{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px}
 .modos button{border:0;background:none;padding:8px 4px;border-radius:10px;cursor:pointer;font-size:13.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .modos button[aria-pressed=true]{background:var(--acc-bg);color:var(--acc);font-weight:600}
 .dist{display:flex;align-items:center;gap:12px;margin:-4px 2px 14px}
@@ -192,7 +192,7 @@ function pintarCab() {
   const c = EST.config, ult = EST.ultima ? new Date(EST.ultima) : null;
   const cuando = ult ? (ult.toDateString() === new Date().toDateString() ? 'hoy ' : fdia(EST.ultima.slice(0, 10)) + ' ') + ult.toTimeString().slice(0, 5) : 'sin revisar';
   const rd = modo === 'cerca' ? null : rutaDef();
-  $('#sub').textContent = rd ? `${c.origen.nombre} → ${rd.nombre}${RUTA ? ' · ' + fmtKm(RUTA.km) + ' km' + (RUTA.fuente === 'aprox' ? ' (aprox.)' : '') : ''} · ${cuando}`
+  $('#sub').textContent = rd ? `Ruta ${c.origen.nombre}-${corto(rd.nombre)}${RUTA ? ' · ' + fmtKm(RUTA.km) + ' km' + (RUTA.fuente === 'aprox' ? ' (aprox.)' : '') : ''} · ${cuando}`
                              : `Cerca de ${c.origen.nombre} · ${cuando}`;
   $('#err').innerHTML = EST.error ? `<div class="err">La última revisión falló: ${esc(EST.error)}</div>` : '';
   $('#ver').textContent = 'v' + EST.version;
@@ -201,7 +201,8 @@ const rutaDef = () => (EST.config.rutas || []).find(r => r.id === modo);
 const corto = n => n.split(' de ')[0].replace(/^(Los|Las|El|La) /, '');
 const q = () => `comb=${encodeURIComponent(comb)}` + (modo === 'cerca' ? `&radio=${radio}` : `&ruta=${modo}&tol=${tol}`);
 function pintarModos() {
-  const ops = [['cerca', 'Cerca'], ...(EST.config.rutas || []).map(r => [r.id, corto(r.nombre)])];
+  const o = EST.config.origen.nombre;
+  const ops = [['cerca', 'Cerca de ' + o], ...(EST.config.rutas || []).map(r => [r.id, `Ruta ${o}-${corto(r.nombre)}`])];
   $('#modos').innerHTML = ops.map(([id, t]) => `<button aria-pressed="${id === modo}" onclick="elegirModo('${id}')">${esc(t)}</button>`).join('');
 }
 function pintarSlider() {
