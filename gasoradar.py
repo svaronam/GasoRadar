@@ -34,10 +34,10 @@ PI_AGENT = os.environ.get("GASORADAR_PIAGENT", "http://127.0.0.1:8790")
 
 # nombre en el panel -> campo de la API
 COMBUSTIBLES = {
-    "Gasóleo A": "Precio Gasoleo A",
-    "Gasóleo Premium": "Precio Gasoleo Premium",
     "Gasolina 95": "Precio Gasolina 95 E5",
     "Gasolina 98": "Precio Gasolina 98 E5",
+    "Gasóleo A": "Precio Gasoleo A",
+    "Gasóleo Premium": "Precio Gasoleo Premium",
     "GLP": "Precio Gases licuados del petróleo",
 }
 
@@ -49,8 +49,8 @@ DEFAULT_CFG = {
     "radio_max_km": 100,  # hasta dónde se guardan gasolineras (y máximo del selector del panel)
     "provincias_auto": True,  # elige las provincias según el punto de partida y radio_max_km
     "provincias": [39, 48],  # solo si provincias_auto es false
-    "combustible": "Gasóleo A",
-    "combustibles": ["Gasóleo A", "Gasolina 95"],
+    "combustible": "Gasolina 95",
+    "combustibles": ["Gasolina 95", "Gasóleo A"],
     "revisiones": ["07:45", "13:45", "19:45"],
     "resumen_diario": True,
     "umbral": {},  # {"Gasóleo A": 1.35}: aviso si la más barata baja de ahí
@@ -103,6 +103,13 @@ def cargar_cfg():
     # rutas de fábrica guardadas en el orden antiguo -> orden nuevo (Santander, Bilbao, Corrales)
     if [r.get("id") for r in cfg.get("rutas") or []] == ["bilbao", "santander", "corrales"]:
         cfg["rutas"] = json.loads(json.dumps(DEFAULT_CFG["rutas"]))
+    # la gasolina pasa a ser el combustible principal (una sola vez; luego manda lo que elijas en Ajustes)
+    if not cfg.get("migr_gasolina"):
+        cfg["combustible"] = "Gasolina 95"
+        cfg["combustibles"] = ["Gasolina 95"] + [c for c in cfg.get("combustibles") or [] if c != "Gasolina 95"]
+        cfg["migr_gasolina"] = True
+        if os.path.exists(CONFIG_PATH):
+            guardar_cfg(cfg)
     if not cfg.get("token"):
         cfg["token"] = secrets.token_urlsafe(18)
         guardar_cfg(cfg)

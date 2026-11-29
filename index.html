@@ -164,7 +164,7 @@ const maps = e => {
 const lugar = e => e.pos == null ? `${esc(e.localidad)} · ${kmf(e.km)}`
   : `${esc(e.localidad)} · km ${fmtKm(e.pos)} · ${e.desvio < .3 ? 'en la carretera' : 'a ' + kmf(e.desvio)}`;
 
-let EST = null, modo = store.get('gr.modo', 'cerca'), tol = store.get('gr.tol', null), RUTA = null, radio = store.get('gr.radio', null), comb = store.get('gr.comb', null), dias = 30, orden = 'precio', LISTA = [], HIST = [], abierta = null;
+let EST = null, modo = store.get('gr.modo', 'cerca'), tol = store.get('gr.tol', null), RUTA = null, radio = store.get('gr.radio', null), comb = null, dias = 30, orden = 'precio', LISTA = [], HIST = [], abierta = null;
 
 function toast(t, ms = 2600) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), ms) }
 async function api(path, body) {
@@ -178,6 +178,7 @@ async function api(path, body) {
 async function cargar() {
   try {
     EST = await api('/api/estado');
+    // al abrir, siempre el combustible principal (Ajustes); los otros se miran pulsando su botón
     if (!comb || !EST.config.todos_combustibles.includes(comb)) comb = EST.config.combustible;
     if (modo !== 'cerca' && !rutaDef()) modo = 'cerca';
     if (!radio) radio = EST.config.radio_km;
@@ -215,7 +216,7 @@ function elegirModo(id) { modo = id; store.set('gr.modo', id); abierta = null; p
 function pintarChips() {
   $('#chips').innerHTML = EST.config.todos_combustibles.map(k => `<button class="chip" aria-pressed="${k === comb}" onclick="elegir('${k}')">${esc(k)}</button>`).join('');
 }
-function elegir(k) { comb = k; store.set('gr.comb', k); abierta = null; pintarChips(); cargarLista(); cargarHist() }
+function elegir(k) { comb = k; abierta = null; pintarChips(); cargarLista(); cargarHist() }
 
 async function cargarLista() {
   const j = await api('/api/gasolineras?' + q());
@@ -236,7 +237,7 @@ function pintarHero() {
   if (min30 != null && b.precio < min30) tags.push(`<span class="tag ok">mínimo de ${dias} días</span>`);
   const litros = store.get('gr.litros', 50);
   $('#hero').innerHTML = `<div class="card hero">
-    <div class="lbl">${esc(comb)} más barato${modo === 'cerca' ? '' : ' de camino a ' + esc(corto(rutaDef().nombre))}</div>
+    <div class="lbl">${esc(comb)} más ${/^Gasolina/.test(comb) ? 'barata' : 'barato'}${modo === 'cerca' ? '' : ' de camino a ' + esc(corto(rutaDef().nombre))}</div>
     <div class="row"><div class="price">${eur(b.precio)}<small>€/l</small></div>
       <a class="btn pri" href="${maps(b)}" target="_blank" rel="noopener"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 19-9-9 19-2-8-8-2z"/></svg>Cómo llegar</a></div>
     <div class="who">${esc(b.rotulo)}</div>
